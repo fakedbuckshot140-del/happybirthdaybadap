@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday baDap!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #0b0f19;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(147, 51, 234, 0.15) 0%, transparent 40%);
+      color: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      text-align: center;
+    }
+
+    /* Completely hidden audio – no visual at all */
+    #bgAudio {
+      display: none;
+    }
+
+    /* Glassmorphism Card Container */
+    .container {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 35px 25px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6),
+                  0 0 30px rgba(220, 38, 38, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Accent top border line */
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #dc2626, #ef4444, #9333ea);
+    }
+
+    /* Image Wrapper */
+    .photo-container {
+      margin-bottom: 25px;
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .photo-container img {
+      max-width: 100%;
+      max-height: 340px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      object-fit: cover;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Red Glowing Button */
+    .btn-red {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      border: none;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-red:hover {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.6);
+      transform: translateY(-2px);
+    }
+
+    /* Fullscreen Dark Overlay */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0b0f19;
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      opacity: 1;
+      transition: opacity 1s ease;
+    }
+
+    .countdown-text {
+      font-size: 110px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(220, 38, 38, 0.8),
+                   0 0 40px rgba(220, 38, 38, 0.4);
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.05); }
+    }
+
+    .greeting-text {
+      display: none;
+      font-size: 38px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.8),
+                   0 0 30px rgba(239, 68, 68, 0.8);
+      z-index: 102;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 101;
+      pointer-events: none;
+    }
+
+    /* Interactive Question Section */
+    .question-section {
+      display: none;
+    }
+
+    .question-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 25px;
+      color: #e5e7eb;
+      line-height: 1.5;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      min-height: 90px;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      border: none;
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(22, 163, 74, 0.3);
+      transition: transform 0.2s ease, font-size 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.1);
+      color: #9ca3af;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, font-size 0.2s ease;
+    }
+
+    /* Final Paragraph Section */
+    .paragraph-section {
+      display: none;
+      text-align: left;
+    }
+
+    .paragraph-section h2 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+
+    .paragraph-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 22px;
+      border-radius: 10px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: #d1d5db;
+      white-space: pre-wrap;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pure audio – completely invisible, just background music -->
+  <audio id="bgAudio" src="song.mp4" loop preload="auto"></audio>
+
+  <!-- Main Dark Card -->
+  <div class="container" id="mainContainer">
+    
+    <!-- Stage 1: Photo & Start Button -->
+    <div id="initialStage">
+      <div class="photo-container">
+        <img src="photo.jpg" alt="Birthday Photo">
+      </div>
+      <button class="btn-red" id="startBtn">click me plis</button>
+    </div>
+
+    <!-- Stage 2: Question Section -->
+    <div class="question-section" id="questionStage">
+      <h2 class="question-title">Are u ready for my amazing hardworked paragraph?</h2>
+      <div class="btn-group">
+        <button class="btn-yes" id="yesBtn">Yes</button>
+        <button class="btn-no" id="noBtn">No</button>
+      </div>
+    </div>
+
+    <!-- Stage 3: Paragraph Display -->
+    <div class="paragraph-section" id="paragraphStage">
+      <h2>Happy Birthday, baDap! ✨</h2>
+      <div class="paragraph-box" id="paragraphText">ohmygosh baDap eto yung first paragraph na makukuha mo sakin! Medyo wala akong magawa so gumawa nalang ako ng website and code this shit brick by brick. But anyways happy birthday!!😍😍🤤🤤🍆🍆 wag ka muna maging batang ina okay? Hindi pa ako ready maging ninang cuz im broke af asf as fuck, pero enjoy your life first! Wag mo gayahin yung tatay ko na pinapabayan nya yung sarili nya para lang maging okay kami. I know its kinda weird bringing up about the time we stopped talking/cut off smthsmth, but i hope u know that im sorry for that. And all the wrong things i did to you, its amazing to have you as a friend cuz may kainuman nako….. Pero happy inuman day!!!!!! Just remember that i really care about u and our good and happy memories together is one of the things i would beg God not to make me forget. Thank you for supporting me and making my life better, u piss me off sometimes but its okay labyu bitch😍🍆</div>
+    </div>
+
+  </div>
+
+  <!-- Countdown & Fireworks Overlay -->
+  <div class="overlay" id="overlay">
+    <div class="countdown-text" id="countdown">1</div>
+    <div class="greeting-text" id="greeting">HAPPY BIRTHDAY BADAP!</div>
+    <canvas id="fireworksCanvas"></canvas>
+  </div>
+
+  <script>
+    const startBtn = document.getElementById('startBtn');
+    const bgAudio = document.getElementById('bgAudio');
+    const overlay = document.getElementById('overlay');
+    const countdownEl = document.getElementById('countdown');
+    const greetingEl = document.getElementById('greeting');
+    const initialStage = document.getElementById('initialStage');
+    const questionStage = document.getElementById('questionStage');
+    const paragraphStage = document.getElementById('paragraphStage');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+
+    let yesScale = 1;
+    let noScale = 1;
+
+    // Play background music (completely hidden)
+    function playBackgroundMusic() {
+      bgAudio.volume = 1.0;
+      const playPromise = bgAudio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Autoplay was blocked – will try again on next interaction
+        });
+      }
+    }
+
+    // Try to start music as early as possible + unlock on first interaction
+    window.addEventListener('DOMContentLoaded', playBackgroundMusic);
+    document.addEventListener('pointerdown', playBackgroundMusic, { once: true });
+    document.addEventListener('touchstart', playBackgroundMusic, { once: true });
+    document.addEventListener('click', playBackgroundMusic, { once: true });
+
+    // Start Button
+    startBtn.addEventListener('click', () => {
+      playBackgroundMusic(); // make sure music is playing
+      overlay.style.display = 'flex';
+      runCountdown();
+    });
+
+    // Countdown 1 → 5
+    function runCountdown() {
+      let count = 1;
+      countdownEl.textContent = count;
+      
+      const interval = setInterval(() => {
+        count++;
+        if (count <= 5) {
+          countdownEl.textContent = count;
+        } else {
+          clearInterval(interval);
+          countdownEl.style.display = 'none';
+          showFireworks();
+        }
+      }, 1000);
+    }
+
+    // Fireworks Animation
+    function showFireworks() {
+      greetingEl.style.display = 'block';
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      let particles = [];
+      
+      class Particle {
+        constructor(x, y, color) {
+          this.x = x;
+          this.y = y;
+          this.color = color;
+          this.radius = Math.random() * 3 + 1;
+          this.velocity = {
+            x: (Math.random() - 0.5) * 8,
+            y: (Math.random() - 0.5) * 8
+          };
+          this.alpha = 1;
+        }
+        draw() {
+          ctx.save();
+          ctx.globalAlpha = this.alpha;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = this.color;
+          ctx.fill();
+          ctx.restore();
+        }
+        update() {
+          this.x += this.velocity.x;
+          this.y += this.velocity.y;
+          this.alpha -= 0.015;
+        }
+      }
+
+      function createExplosion(x, y) {
+        const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 50; i++) {
+          particles.push(new Particle(x, y, color));
+        }
+      }
+
+      let fireworkInterval = setInterval(() => {
+        const rx = Math.random() * canvas.width;
+        const ry = Math.random() * (canvas.height * 0.6);
+        createExplosion(rx, ry);
+      }, 250);
+
+      function animate() {
+        ctx.fillStyle = 'rgba(11, 15, 25, 0.2)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        particles.forEach((p, index) => {
+          if (p.alpha > 0) {
+            p.update();
+            p.draw();
+          } else {
+            particles.splice(index, 1);
+          }
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      // Fade out overlay and go to question
+      setTimeout(() => {
+        clearInterval(fireworkInterval);
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          initialStage.style.display = 'none';
+          questionStage.style.display = 'block';
+        }, 1000);
+      }, 4000);
+    }
+
+    // Yes / No button logic (No button shrinks)
+    noBtn.addEventListener('click', resizeButtons);
+    noBtn.addEventListener('mouseover', resizeButtons);
+
+    function resizeButtons() {
+      if (noScale > 0.15) {
+        noScale -= 0.15;
+        yesScale += 0.3;
+        noBtn.style.transform = `scale(${noScale})`;
+        yesBtn.style.transform = `scale(${yesScale})`;
+      }
+    }
+
+    // Show final paragraph
+    yesBtn.addEventListener('click', () => {
+      questionStage.style.display = 'none';
+      paragraphStage.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
